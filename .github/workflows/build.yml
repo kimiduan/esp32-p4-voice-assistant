@@ -30,6 +30,10 @@ jobs:
 
       - uses: actions/checkout@v5
 
+      - name: Show tool versions
+        shell: bash
+        run: . "$IDF_PATH/export.sh" > /dev/null && idf.py --version && python -m pip list | grep -iE 'component|kconfig'
+
       # The build refuses empty keys. No real key is needed to check that it compiles.
       - name: Fill in dummy keys
         run: sed 's/your-api-key/ci-build-only/' sdkconfig.secrets.example > sdkconfig.secrets
