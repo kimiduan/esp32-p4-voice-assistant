@@ -14,9 +14,21 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: espressif/idf:v5.5.3
+    container:
+      image: espressif/idf:v5.5.3
+      # The image nearly fills the runner's disk; the build needs about 2 GB more.
+      # These host folders (preinstalled SDKs, not used here) are mounted to be emptied.
+      volumes:
+        - /usr/local/lib/android:/host/android
+        - /usr/share/dotnet:/host/dotnet
     steps:
-      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: |
+          df -h /
+          rm -rf /host/android/* /host/dotnet/*
+          df -h /
+
+      - uses: actions/checkout@v5
 
       # The build refuses empty keys. No real key is needed to check that it compiles.
       - name: Fill in dummy keys
