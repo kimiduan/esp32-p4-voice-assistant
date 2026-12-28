@@ -2,6 +2,28 @@
 
 get_filename_component(PROJECT_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." REALPATH)
 
+# 0. Component manager version
+#
+# Older releases compute a different manifest hash, treat dependencies.lock as
+# outdated and solve again: 2.4.6 (in the espressif/idf:v5.5.3 image) then fails
+# with "Missing required kconfig option after retry", 2.4.11 to 2.5.2 silently
+# upgrade unrelated components.
+set(_cm_min 2.5.3)
+if(DEFINED PYTHON)
+    set(_python "${PYTHON}")    # passed by idf.py
+else()
+    set(_python python)
+endif()
+execute_process(
+    COMMAND "${_python}" -c "from importlib.metadata import version; print(version('idf-component-manager'))"
+    OUTPUT_VARIABLE _cm_version OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+if(_cm_version AND _cm_version VERSION_LESS _cm_min)
+    message(FATAL_ERROR
+        "idf-component-manager ${_cm_version} is too old, this project needs ${_cm_min} or later. "
+        "Run this in the ESP-IDF environment, then build again:\n"
+        "  python -m pip install \"idf-component-manager==${_cm_min}\"\n")
+endif()
+
 # 1. dependencies.lock
 #
 # The component manager only accepts absolute paths for the components in

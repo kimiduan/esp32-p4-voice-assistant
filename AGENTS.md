@@ -23,6 +23,12 @@ cd esp-idf-v5.5.3 && ./install.sh esp32p4
 . ./export.sh        # 每个新终端都要执行一次
 ```
 
+组件管理器要 2.5.3 或以上。新装的 IDF 一般已经满足；以前装的 IDF 和 Docker 镜像里的偏旧，编译会停下并提示，在 IDF 环境里执行一次即可：
+
+```bash
+python -m pip install "idf-component-manager==2.5.3"
+```
+
 国内网络可以在 `install.sh` 之前设置镜像：
 
 ```bash
@@ -31,7 +37,7 @@ export IDF_PIP_WHEELS_URL="https://dl.espressif.cn/pypi"
 export IDF_COMPONENT_STORAGE_URL="https://components-file.espressif.cn"   # 编译时也要
 ```
 
-用 conda 的先 `conda deactivate`，过新的 Python 会干扰 IDF。不想装环境，也可以用 Docker 镜像 `espressif/idf:v5.5.3`（CI 用的就是它）。
+用 conda 的先 `conda deactivate`，过新的 Python 会干扰 IDF。不想装环境，也可以用 Docker 镜像 `espressif/idf:v5.5.3`，进容器后先执行上面的 `pip install`（CI 就是这样做的，见 `.github/workflows/build.yml`）。
 
 ### 2. 填 Key
 
@@ -141,6 +147,7 @@ SDK 接口说明见 `components/infini-ai_sdk/include/infini_ai/README.md`。`do
 
 - `managed_components/` 不提交，改在里面的内容别人拿不到。要改就复制到 `components/` 并加 `override_path`。
 - 版本锁在 `dependencies.lock.in`。组件管理器要求绝对路径，所以 `cmake/local_setup.cmake` 会在每个工程目录生成自己的 `dependencies.lock`（不提交）。
+- 锁文件里的 `manifest_hash` 随组件管理器版本而变，2.5.2 及更早的版本会误判锁文件过期，所以 `local_setup.cmake` 要求 2.5.3 或以上。
 - 改了 `main/idf_component.yml` 后，组件管理器会重新求解，**可能顺带升级无关组件**。编译一次、检查差异，再写回模板：
 
 ```bash
