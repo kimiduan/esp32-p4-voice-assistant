@@ -1,0 +1,30 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.3
+    steps:
+      - uses: actions/checkout@v4
+
+      # The build refuses empty keys. No real key is needed to check that it compiles.
+      - name: Fill in dummy keys
+        run: sed 's/your-api-key/ci-build-only/' sdkconfig.secrets.example > sdkconfig.secrets
+
+      - name: Build
+        shell: bash
+        run: . "$IDF_PATH/export.sh" && idf.py build
+
+      - name: Check that the pinned component versions were used
+        run: sed "s#$(pwd -P)#@PROJECT_ROOT@#" dependencies.lock | diff - dependencies.lock.in

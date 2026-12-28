@@ -1,0 +1,13 @@
+# ESP-IDF Partition Table
+# Single-app layout for 32MB flash whose driver only memory-maps the first 16MB
+# (e.g. Boya chips: "access beyond 16 MB is not supported for this flash model").
+# Everything that the running app must mmap (app code + assets partition) is kept
+# strictly below the 0x1000000 (16MB) boundary so memory-mapped reads stay valid.
+# OTA is dropped because dual 5MB app slots + a 5MB assets partition cannot all fit
+# under 16MB; this is a single-board, manually-flashed release fork.
+# Name,     Type, SubType, Offset,   Size, Flags
+nvsfactory, data, nvs,             ,   200K,
+nvs,        data, nvs,             ,   840K,
+phy_init,   data, phy,             ,  0x1000,
+factory,    app,  factory, 0x200000,      6M,
+assets,     data, spiffs,  0x800000,      8M

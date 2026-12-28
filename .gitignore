@@ -1,0 +1,23 @@
+tmp/
+managed_components/
+build/
+dist/
+.vscode/
+.devcontainer/
+sdkconfig.old
+sdkconfig
+# API keys, see sdkconfig.secrets.example
+sdkconfig.secrets
+# generated from dependencies.lock.in
+dependencies.lock
+.env
+releases/
+main/assets/lang_config.h
+main/mmap_generate_emoji.h
+.DS_Store
+.cache
+*.pyc
+*.bin
+!components/78__xiaozhi-fonts/cbin/*.bin
+mmap_generate_*.h
+.clangd
